@@ -33,7 +33,7 @@ const raw=$('#course').textContent;
 let signature=0;
 for(let i=0;i<raw.length;i++)signature=(Math.imul(signature,31)+raw.charCodeAt(i))|0;
 const slot='cv-v1-'+signature;
-let course,selected,zoom=1,dx=0,dy=0,drag,live=false,busy=false;
+let course,selected,zoom=1,dx=0,dy=0,drag;
 function load(data,id){
   course=Core.validate(data);
   selected=course.nodes.find(n=>n.id===id)||Core.suggest(course)||course.nodes[0];
@@ -47,7 +47,6 @@ function save(){
 }
 const progress=n=>course.progress[n.id], done=n=>progress(n).step===n.steps.length;
 function pick(n,scroll=true){
-  if(busy)return toast('请等待导师回复。');
   selected=n;save();render();
   if(scroll&&innerWidth<=960)$('#tutor').scrollIntoView({behavior:'smooth'});
 }
@@ -165,7 +164,6 @@ function tutor(){
   for(const m of p.log)add(m.text,m.role);
   if(step&&!p.log.some(m=>m.role==='tutor'&&m.text===step.q))add(step.q,'tutor');
   if(!step)add('✓  已完成「'+n.title+'」的全部练习。','note');
-  if(busy)add('正在分析你的回答…','note');
   if(step){
     actions.append(button('给点提示',()=>interact(true),'bulb'));
   }else{
@@ -174,17 +172,14 @@ function tutor(){
   }
   actions.append(button('教材原文',()=>modal(n.title,make('strong','',n.source),para(n.excerpt)),'book'));
   $('#reply').hidden=!step;
-  $('#mode').textContent=live?'AI 对话':'离线练习';
-  $('#foot').textContent=step?(live?'仅发送当前题目和最近对话 · Enter 发送':'短答案自动核对 · Enter 发送'):'完成记录已写入学习档案';
-  field.disabled=busy;
-  document.querySelectorAll('#actions button,#reply button,#import,#options').forEach(b=>b.disabled=busy);
+  $('#foot').textContent=step?'短答案自动核对 · Enter 发送':'完成记录已写入学习档案';
   chat.scrollTop=chat.scrollHeight;
 }
 function render(){field.value='';map();tutor()}
 function append(p,role,text){p.log.push({role,text});p.log=p.log.slice(-60)}
-async function interact(hint){
+function interact(hint){
   const n=selected,p=progress(n),step=n.steps[p.step],answer=field.value.trim();
-  if(!step||busy||(!hint&&!answer))return;
+  if(!step||(!hint&&!answer))return;
   if(!p.log.some(m=>m.role==='tutor'&&m.text===step.q)) append(p,'tutor',step.q);
   if(!hint){append(p,'user',answer);field.value=''}
   let pass=false,feedback=step.hint;
@@ -192,18 +187,6 @@ async function interact(hint){
     pass=Core.matches(answer,step.answers);
     feedback=pass?'答对了！'+step.why:'还没有匹配到参考短答案。'+step.hint;
     if(!pass && step.probe && !p.log.some(m=>m.text===step.probe))feedback=step.probe;
-    if(live){
-      busy=true;tutor();
-      try{
-        const res=await fetch('/coach',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({title:n.title,excerpt:n.excerpt,step,log:p.log.slice(-6)})});
-        if(!res.ok)throw Error();
-        const out=await res.json();
-        if(typeof out.pass!=='boolean'||!out.feedback)throw Error();
-        pass=out.pass;feedback=out.feedback;
-      }catch{live=false;toast('AI 服务不可用，本轮已改用离线短答案核对。')}
-      finally{busy=false}
-    }
   }
   append(p,'tutor',feedback);
   if(pass)p.step++;
@@ -225,7 +208,6 @@ function historyView(){
   });
   modal('学习档案',para(course.title+' · 选择知识点查看对话。导出文件包含教材、答案与最近的对话，请妥善保管。'),
     ...rows,button('导出档案',download,'down','primary'),button('重新练习',()=>{
-      if(busy)return;
       modal('重新练习',para('这将清空本课程的本地进度，可先导出备份。'),button('导出档案',download,'down'),
         button('确认清空',()=>{course.progress={};load(course);save();dialog.close();render()}));
     }));
@@ -237,7 +219,7 @@ function importView(){
   notes.rows=5;notes.placeholder='示例：每行一个知识点\n样本空间：所有可能的基本结果组成的集合\n事件：样本空间的子集';
   input.type='file';input.accept='.md,.txt,.json';input.setAttribute('aria-label','选择教材');
   function use(next){
-    load(next);live=false;save();render();dialog.close();window.scrollTo(0,0);
+    load(next);save();render();dialog.close();window.scrollTo(0,0);
   }
   function preview(data){
     const next=Core.validate(data);
@@ -262,21 +244,14 @@ function help(){
   modal('使用说明',make('strong','','01  选择星球'),para('选择任意知识点，沿先修路径学习。拖动空白区域平移，用右下角按钮缩放或居中。'),
     make('strong','','02  回答导师'),para('离线模式核对简短答案，如 6 或 1/2。长推理可以导出档案，交给 $socratic 分析。提示不计为通过。'),
     make('strong','','03  保存进度'),para('进度优先存于此浏览器。更换设备或导入新课前，在学习档案中导出 JSON。每个节点保留最近 60 条消息。'),
-    button('导师设置',options,'settings'));
+    button('使用 Socratic 继续学习',options,'settings'));
 }
 function options(){
-  modal('导师设置',para('当前模式 · '+(live?'AI 对话':'离线练习')),
-    para('离线模式无需联网。也可以导出学习档案，在支持 Skill 的助手中输入以下指令。'),
+  modal('使用 Socratic 继续学习',
+    para('导出学习档案，在已安装 Socratic 的 AI 助手中附上 study.json，再输入以下指令。'),
     make('strong','','$socratic 请读 study.json，从 '+selected.id+' 继续辅导我。'),
-    para('网页 AI 模式需要本地运行 server.py 并配置模型。启用后，提交回答会将当前知识点摘录、题目、参考答案及最近 6 条消息发送给配置的模型。'),
-    button(live?'切换离线练习':'启用 AI 对话',async()=>{
-      if(live){live=false;dialog.close();tutor();return}
-      try{
-        if(location.protocol!=='http:'||location.hostname!=='127.0.0.1')throw Error();
-        if(!(await (await fetch('/ready')).json()).ready)throw Error();
-        live=true;dialog.close();tutor();
-      }catch{modal('尚未连接模型',para('请按 README 配置环境变量，启动 python server.py，再访问终端显示的本地地址。双击打开的 HTML 支持离线练习。'),button('返回',options))}
-    },'settings','primary'),button('导出档案',download,'down'),button('使用说明',help,'help'));
+    para('档案包含教材摘录、参考答案与近期对话。分享前请检查内容。'),
+    button('导出档案',download,'down','primary'),button('使用说明',help,'help'));
 }
 $('#help').onclick=help;$('#options').onclick=options;
 sky();render();
