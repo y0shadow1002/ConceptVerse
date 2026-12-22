@@ -22,7 +22,13 @@ def current(data, key=None):
         if not node:
             raise ValueError('找不到节点')
     else:
-        node = next((n for n in nodes if n['id'] not in done and set(n['requires']) <= done), None)
+        # Keep browser and tutor in sync, including older files without resumeId.
+        remaining = [n for n in nodes if n['id'] not in done]
+        node = next((n for n in remaining if n['id'] == data.get('resumeId')), None)
+        if not node:
+            node = next((n for n in remaining if step(n) or progress.get(n['id'], {}).get('log')), None)
+        if not node:
+            node = next((n for n in remaining if set(n['requires']) <= done), None)
         if not node:
             if len(done) != len(nodes):
                 raise ValueError('请检查先修关系')
@@ -52,6 +58,7 @@ def record(data, key, event, answer, feedback):
     log.append({'role': 'tutor', 'text': feedback})
     rec['step'] = item['step'] + int(event == 'pass')
     rec['log'] = log[-60:]
+    data['resumeId'] = key
     return current(data, key)
 
 

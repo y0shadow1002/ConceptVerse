@@ -44,7 +44,11 @@ const Core = (() => {
   }
   function suggest(c){
     const done=id=>c.progress[id].step===c.nodes.find(n=>n.id===id).steps.length;
-    return c.nodes.find(n=>!done(n.id)&&n.requires.every(done));
+    // Match session.py: an explicit learning path can skip prerequisites.
+    const open=c.nodes.filter(n=>!done(n.id));
+    return open.find(n=>n.id===c.resumeId)
+      || open.find(n=>c.progress[n.id].step>0 || c.progress[n.id].log.length>0)
+      || open.find(n=>n.requires.every(done));
   }
   // Local fallback: build recall tasks from a heading and a span of its paragraph.
   function outline(text,title='我的课程'){

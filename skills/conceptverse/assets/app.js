@@ -42,6 +42,7 @@ function load(data,id){
 try{const saved=JSON.parse(localStorage.getItem(slot));load(saved.course,saved.id)}
 catch{load(JSON.parse(raw))}
 function save(){
+  course.resumeId=selected.id;
   try{localStorage.setItem(slot,JSON.stringify({course,id:selected.id}))}
   catch{toast('浏览器无法保存进度，请导出学习档案。')}
 }
@@ -196,7 +197,8 @@ function interact(hint){
 $('#reply').onsubmit=e=>{e.preventDefault();interact(false)};
 field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();interact(false)}};
 function download(){
-  const blob=new Blob([JSON.stringify(course,null,2)],{type:'application/json'});
+  const snapshot={...course,resumeId:selected.id};
+  const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'});
   const a=make('a');a.href=URL.createObjectURL(blob);a.download='study.json';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
@@ -209,7 +211,7 @@ function historyView(){
   modal('学习档案',para(course.title+' · 选择知识点查看对话。导出文件包含教材、答案与最近的对话，请妥善保管。'),
     ...rows,button('导出档案',download,'down','primary'),button('重新练习',()=>{
       modal('重新练习',para('这将清空本课程的本地进度，可先导出备份。'),button('导出档案',download,'down'),
-        button('确认清空',()=>{course.progress={};load(course);save();dialog.close();render()}));
+        button('确认清空',()=>{course.progress={};delete course.resumeId;load(course);save();dialog.close();render()}));
     }));
 }
 $('#history').onclick=historyView;
@@ -249,7 +251,7 @@ function help(){
 function options(){
   modal('使用 Socratic 继续学习',
     para('导出学习档案，在已安装 Socratic 的 AI 助手中附上 study.json，再输入以下指令。'),
-    make('strong','','$socratic 请读 study.json，从 '+selected.id+' 继续辅导我。'),
+    make('strong','','$socratic 请读 study.json，接着上次的学习进度辅导我。'),
     para('档案包含教材摘录、参考答案与近期对话。分享前请检查内容。'),
     button('导出档案',download,'down','primary'),button('使用说明',help,'help'));
 }
