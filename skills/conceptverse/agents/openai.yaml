@@ -1,0 +1,4 @@
+interface:
+  display_name: "ConceptVerse · 知识宇宙"
+  short_description: "从教材提取知识点与先修路径，生成带分步练习的离线交互星图"
+  default_prompt: "请用 $conceptverse 把我的教材做成交互星图和学习档案。"

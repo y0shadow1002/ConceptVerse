@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConceptVerse · 知识宇宙</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#eef4ff;--sub:#a1b0c9;--dim:#8999b4;--mint:#80eed5;--edge:#28364e;--card:#111c31}
+body{background:#080f20;color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;display:inline-flex;gap:8px;align-items:center;justify-content:center;cursor:pointer;border-radius:10px;padding:9px 14px;transition:background .18s,color .18s}
+button:hover{color:white;background:#ffffff0f}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+button svg{width:18px;height:18px;flex:none}
+header,.brand,nav,.row,.mentor,.legend,.tools,#actions,.eyebrow,#summary,.topicline,.logline{display:flex;align-items:center}
+header{height:76px;padding:0 clamp(20px,3vw,64px);gap:18px;border-bottom:1px solid #202b42;background:#0b1325}
+.brand{gap:9px;font-size:22px;letter-spacing:-.7px;font-weight:670}
+nav{gap:10px;margin:0 auto 0 5vw;height:100%}
+nav button{height:100%;border-radius:0;color:var(--sub);position:relative;padding:0 18px}
+nav .active{color:var(--mint)}
+nav .active:after{content:"";position:absolute;bottom:0;left:14px;right:14px;height:3px;background:var(--mint);border-radius:4px}
+.square,.tools button{width:38px;height:38px;padding:0;color:var(--sub)}
+#help svg{width:21px;height:21px}
+.outline{border:1px solid #364660;background:#162238;font-size:14px}
+.primary{font-weight:650;background:var(--mint);color:#092630}
+.primary:hover{background:#a2ffec;color:#092630}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,30vw,490px);height:calc(100dvh - 76px);min-height:655px;position:relative;padding-right:clamp(16px,2vw,38px)}
+.universe{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 52% 50%,#172b5080,transparent 67%)}
+#stars{position:absolute;inset:0;width:100%;height:100%;z-index:-2;mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.mapTitle{position:absolute;top:clamp(23px,4.5vh,64px);left:4.1vw;pointer-events:none;max-width:85%;z-index:2}
+.eyebrow{color:var(--mint);letter-spacing:2.5px;font-size:11px;gap:12px;font-weight:700}
+.eyebrow span{height:1px;width:26px;background:#537781}
+.eyebrow b{font-size:12px;letter-spacing:1px;font-weight:500}
+h1{font-size:clamp(26px,2.25vw,40px);margin:3px 0 8px;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#summary{color:var(--sub);gap:13px;font-size:13px}
+meter{appearance:none;width:124px;height:5px;background:#303d56;border:0;border-radius:6px}
+meter::-webkit-meter-bar{background:#303d56;border:0}
+meter::-webkit-meter-optimum-value{background:var(--mint)}
+#viewport{position:absolute;inset:135px 0 74px;cursor:grab;touch-action:none;overflow:hidden}
+#viewport:active{cursor:grabbing}
+#world,#lines,#planets{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#world{transform-origin:center}
+.planet{position:absolute;transform:translate(-50%,-50%);padding:0;display:grid;place-items:center;user-select:none;border-radius:50%}
+.planet canvas{position:absolute;width:192%;height:192%;pointer-events:none;transition:transform .25s}
+.planet:hover canvas{transform:scale(1.09)}
+.planet:hover{background:none}
+.planet .label{position:absolute;top:calc(100% + 12px);font-size:14px;font-weight:550;letter-spacing:.6px;background:#0a1426cc;padding:2px 8px;border-radius:7px;white-space:nowrap;max-width:145px;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px #000}
+.planet.on:before,.planet.started:before{content:"";border:1px solid #81ebd99c;position:absolute;inset:-8px;border-radius:50%}
+.planet.on:before{box-shadow:0 0 0 5px #99ffee10,0 0 25px #74ead630;border:1.5px solid var(--mint)}
+.planet.on .label{color:var(--mint);background:#112e36;border:1px solid #346560}
+.planet.done .label{color:var(--mint)}
+.planet.done i{position:absolute;right:0;bottom:-2px;background:var(--mint);color:#12252d;border-radius:50%;font-style:normal;width:22px;height:22px;display:grid;place-items:center}
+.legend,.tools{position:absolute;bottom:4.5%;font-size:12px;color:var(--sub);gap:20px}
+.legend{left:4.1vw}
+.legend span:before{content:"";display:inline-block;margin-right:7px;width:8px;height:8px;border-radius:100%;background:#62738e}
+.legend span:first-child:before{background:var(--mint)}
+.legend span:nth-child(2):before{border:1px solid var(--mint);background:transparent;box-shadow:0 0 0 3px #80eed51a}
+.tools{right:4%;gap:3px;border:1px solid var(--edge);background:#111c30;border-radius:12px;padding:2px}
+aside{margin:clamp(16px,3.5vh,42px) 0;min-height:0;display:flex;flex-direction:column;background:linear-gradient(160deg,#142038,#0e192d 62%);border:1px solid var(--edge);border-radius:23px;box-shadow:0 12px 48px #0002;overflow:hidden;--pad:clamp(17px,1.65vw,32px)}
+.mentor{gap:13px;padding:20px var(--pad);border-bottom:1px solid var(--edge)}
+.bot{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#204951,#15303e);display:grid;place-items:center}
+.mentor strong{font-size:17px;letter-spacing:.5px}
+.mentor small{display:block;color:var(--sub);font-size:12px}
+.mentor small:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mint);margin-right:7px;vertical-align:2px}
+#options{margin-left:auto}
+#topic{padding:20px var(--pad) 10px}
+.topicline,.row,.logline{justify-content:space-between;gap:8px}
+.topicline{color:var(--sub);font-size:13px}
+.topicline strong{font-size:20px;color:var(--ink);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topicline span{flex:none}
+.track{display:flex;gap:6px;margin:13px 0}
+.track i{background:#314058;flex:1;height:3px;border-radius:5px}
+.track .past{background:var(--mint)}
+.track .now{background:linear-gradient(90deg,#79e8d4 35%,#314058 35%)}
+#prereq{font-size:12px;color:var(--sub);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#prereq button{font-size:12px;color:var(--mint);padding:2px 4px}
+#chat{overflow:auto;flex:1;min-height:100px;padding:10px var(--pad);scrollbar-width:thin;scrollbar-color:#334260 transparent}
+.bubble{width:fit-content;max-width:96%;margin:0 0 12px;border-radius:4px 16px 16px 16px;background:#1e2e48;padding:13px 16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85}
+.bubble.user{background:#175051;color:#defff6;margin-left:auto;border-radius:16px 4px 16px 16px}
+.bubble.note{font-size:13px;color:var(--mint);background:none;padding:3px 0}
+#actions{gap:9px;padding:12px var(--pad);flex-wrap:wrap}
+#actions button{border-radius:20px;font-size:13px;padding:6px 13px}
+#actions svg{width:16px}
+#reply{margin:0 var(--pad);position:relative}
+textarea,input{background:#0b1426;border:1px solid #34445f;border-radius:14px;padding:14px;width:100%;resize:vertical}
+textarea::placeholder{color:#8596b2}
+#reply textarea{padding-right:64px;resize:none;display:block;height:92px}
+#reply button{position:absolute;bottom:11px;right:11px}
+.foot{text-align:center;font-size:12px;color:var(--dim);padding:12px 5px 18px}
+dialog{width:min(500px,94vw);background:var(--card);border:1px solid #384b6a;color:inherit;border-radius:20px;padding:24px;max-height:87dvh}
+dialog::backdrop{background:#020610b5;backdrop-filter:blur(6px)}
+h2{margin:0;font-size:21px}
+#body{overflow-wrap:anywhere;font-size:14px}
+#body p{color:#bccbe2;white-space:pre-wrap}
+#body button{margin:5px 5px 5px 0}
+#body strong{color:var(--mint)}
+#body .logline{margin:4px 0;width:100%;text-align:left;border-bottom:1px solid var(--edge)}
+.logline span{flex:none;color:var(--sub)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#214253;border:1px solid #396270;padding:10px 20px;border-radius:12px;z-index:12;max-width:90%}
+[hidden]{display:none!important}
+@media(max-width:960px){
+ main{grid-template-columns:1fr;padding:0;height:auto}
+ .universe{height:clamp(510px,74vh,700px)}
+ aside{height:640px;margin:0 3vw 20px}
+ header{gap:8px}nav{margin-left:auto;gap:0}
+ .mapTitle{top:22px}#viewport{top:118px}
+}
+@media(max-width:680px){
+ header{height:62px;padding:0 12px;gap:3px}.brand{font-size:17px;gap:2px}.brand svg{width:32px}
+ nav .active,#help{display:none}nav button,#import{font-size:12px;padding:7px;gap:4px}
+ .legend{gap:10px;font-size:11px}.tools button{width:27px;height:29px}
+ .planet .label{font-size:11px;max-width:89px;letter-spacing:0;padding:2px 4px;top:calc(100% + 8px)}
+ #viewport{bottom:60px}.legend,.tools{bottom:15px}.legend{bottom:24px}
+ .universe{height:545px}#summary{font-size:12px}#topic{padding-top:12px}
+}
+@media(max-width:365px){nav svg,#import svg{display:none}}
+</style></head>
+<body>
+<header>
+ <div class="brand"><svg width="42" height="42" viewBox="0 0 44 44" fill="none" aria-hidden="true"><circle cx="21" cy="23" r="12" fill="#87e9da"/><ellipse cx="21" cy="23" rx="22" ry="6.7" transform="rotate(-36 21 23)" stroke="#96fbeb" stroke-width="2"/><path d="M33 1Q33 7 39 7Q33 7 33 13Q33 7 27 7Q33 7 33 1" fill="white"/></svg>ConceptVerse</div>
+ <nav><button class="active" id="home" data-icon="orbit">知识星图</button><button id="history" data-icon="bars">学习档案</button></nav>
+ <button id="help" class="square" aria-label="使用说明" data-icon="help"></button>
+ <button class="outline" id="import" data-icon="upload">导入教材</button>
+</header>
+<main>
+ <section class="universe" aria-label="知识星图">
+  <canvas id="stars"></canvas>
+  <div class="mapTitle">
+   <div class="eyebrow">CONCEPT MAP <span></span> <b id="count"></b></div>
+   <h1 id="title"></h1>
+   <div id="summary"></div>
+  </div>
+  <div id="viewport"><div id="world"><svg id="lines" aria-hidden="true"></svg><div id="planets"></div></div></div>
+  <div class="legend"><span>已完成</span><span>学习中</span><span>未探索</span></div>
+  <div class="tools"><button data-icon="minus" id="minus" aria-label="缩小"></button><button data-icon="plus" id="plus" aria-label="放大"></button><button data-icon="fit" id="fit" aria-label="居中星图"></button></div>
+ </section>
+ <aside id="tutor">
+  <div class="mentor"><div class="bot"><svg viewBox="0 0 44 44" width="38" height="38" fill="none"><path d="M22 14V9" stroke="#91f4de" stroke-width="2"/><circle cx="22" cy="7" r="2.5" fill="#91f4de"/><rect x="5" y="13" width="34" height="24" rx="11" fill="#c1f9f1"/><rect x="9" y="18" width="26" height="14" rx="7" fill="#132b38"/><path d="M17 23v4m10-4v4" stroke="#86f9e1" stroke-width="2.8" stroke-linecap="round"/></svg></div><div><strong>苏格拉底导师</strong><small id="mode">离线练习</small></div><button id="options" class="square" aria-label="导师设置" data-icon="settings"></button></div>
+  <div id="topic"></div>
+  <div id="chat" aria-live="polite"></div>
+  <div id="actions"></div>
+  <form id="reply"><textarea aria-label="你的回答" placeholder="写下你的想法…" rows="2" maxlength="1200"></textarea><button class="primary square" data-icon="send" aria-label="发送"></button></form>
+  <div class="foot" id="foot"></div>
+ </aside>
+</main>
+<dialog><div class="row"><h2></h2><button id="close" class="square" data-icon="close" aria-label="关闭"></button></div><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="application/json" id="course">{"title":"概率论基础","nodes":[{"id":"space","title":"样本空间","requires":[],"source":"概率论基础 · 第 1 节","excerpt":"样本空间包含一次随机试验所有可能的基本结果。记录的内容不同，样本空间也会不同。","steps":[{"q":"掷一枚六面骰子，记录朝上的点数。你能列出多少种不同的结果？","hint":"从最小点数开始，按顺序写到最大点数。","answers":["6","六","六种","6种","1,2,3,4,5,6","1、2、3、4、5、6"],"why":"点数从 1 到 6，每个点数都是一种可能的结果。","probe":"试着把每个面都写一遍，有没有漏掉起点或终点？再数一数，给出总数。"},{"q":"还是这枚骰子，如果只记录奇偶性，现在会有几种结果？","hint":"试着给 1、3、5 贴上同一个标签。","answers":["2","二","两种","2种","奇数和偶数","奇和偶"],"why":"记录方式变了，结果只有奇和偶两类。","probe":"如果 1 和 3 都记为“奇数”，还要把它们算作两种记录吗？请重报记录的种类数。"}]},{"id":"event","title":"随机事件","requires":["space"],"source":"概率论基础 · 第 2 节","excerpt":"随机事件由样本空间中符合某个条件的结果组成。一个结果可以同时满足多个条件。","steps":[{"q":"掷一次六面骰子，事件 A 是“点数大于 4”。有几个点数满足它？","hint":"4 本身符合“大于 4”吗？","answers":["2","两个","2个","5和6"],"why":"只有 5 和 6 大于 4。","probe":"把 4 也算进来会符合“大于”的要求吗？再数一遍。"},{"q":"再加上“点数是偶数”这个条件。唯一满足两个条件的点数是多少？","hint":"从刚才挑出的点数里，划掉奇数。","answers":["6","六"],"why":"6 同时属于两个事件。","probe":"想一想 5 能否被 2 整除，再报出同时满足条件的点数。"}]},{"id":"classic","title":"古典概型","requires":["event"],"source":"概率论基础 · 第 3 节","excerpt":"当基本结果有限且等可能时，事件概率等于有利结果数除以全部结果数。","steps":[{"q":"掷一枚公平的六面骰子，点数大于 4 的概率是多少？请用分数表示。","hint":"把满足条件的点数个数放在分子，所有等可能点数的个数放在分母。","answers":["1/3","2/6","三分之一"],"why":"5 和 6 占六个等可能结果中的两个。","probe":"你算的是符合条件的个数，还是它占全部结果的比例？请再写一个分数。"},{"q":"换成公平的八面骰子，点数从 1 到 8。大于 6 的概率是多少？","hint":"哪些点数在 6 的右边？分母现在是多少？","answers":["1/4","2/8","四分之一"],"why":"7 和 8 占八个等可能结果中的两个。","probe":"换骰子之后，原来的分母还适用吗？请用新的总数再算一次。"}]},{"id":"joint","title":"事件交集","requires":["event"],"source":"概率论基础 · 第 4 节","excerpt":"交集由两个事件共同包含的基本结果构成。交集为空时，两个事件互斥。","steps":[{"q":"点数 1 到 6 中，同时是偶数且大于 2 的点数有几个？","hint":"先写出全部偶数，再排除不大于 2 的点数。","answers":["2","两个","2个","4和6"],"why":"4 和 6 都符合。","probe":"在偶数列表里，2 本身比 2 大吗？请重新计数。"},{"q":"若改为同时是偶数且小于 2，满足条件的点数有几个？","hint":"小于 2 的可能点数符合偶数条件吗？","answers":["0","零","0个","没有"],"why":"两个事件没有共同结果，所以互斥。","probe":"最小的偶数点数是多少？用它检查是否还有符合条件的点数，写出总数。"}]},{"id":"conditional","title":"条件概率","requires":["classic","joint"],"source":"概率论基础 · 第 5 节","excerpt":"条件概率把已知事件作为新的观察范围。在等可能模型中，分母只统计符合已知条件的结果。","steps":[{"q":"掷一枚公平骰子，已知点数是偶数。此时还有几种可能的点数？","hint":"把不符合已知信息的结果先划掉。","answers":["3","三个","3个","三种","3种","2,4,6","2、4、6"],"why":"剩下 2、4、6，观察范围缩小了。","probe":"如果点数是 1，还符合已知条件吗？请重新计算符合条件的点数个数。"},{"q":"在这个已知条件下，点数大于 3 的概率是多少？用分数表示。","hint":"只在剩下的点数里，数一数有几个大于 3。","answers":["2/3","三分之二"],"why":"4 和 6 满足条件，在三个等可能结果中占两个。","probe":"分母应该取全部点数，还是已知为偶数的点数？请调整分数。"}]},{"id":"independent","title":"事件独立","requires":["conditional"],"source":"概率论基础 · 第 6 节","excerpt":"若已知 A 发生不改变 B 的概率，且 A 的概率非零，则 A、B 独立。独立与互斥含义不同。","steps":[{"q":"独立抛两次公平硬币。已知第一次为正面，第二次为正面的概率是多少？","hint":"固定第一次的结果，列举第二次的两种可能。","answers":["1/2","0.5","50%","二分之一"],"why":"第一次的结果没有改变第二次正面的概率。","probe":"第二次抛掷用的还是那枚公平硬币。第一次的结果能影响它吗？请写出概率。"},{"q":"一次抛硬币，正面事件和反面事件独立吗？回答是或否。","hint":"若已知是正面，反面的概率会保持原样吗？","answers":["否","不","不是","不独立"],"why":"正反面互斥，已知正面后反面的概率从一半变为零。","probe":"如果已经看到了正面，同一次还能是反面吗？请重新判断是否独立。"}]},{"id":"total","title":"全概率公式","requires":["conditional"],"source":"概率论基础 · 第 7 节","excerpt":"将总体划分成互斥且完备的若干组，按组的概率加权各组的条件概率，再求和。","steps":[{"q":"随机等概率选甲、乙两盒之一。甲盒红球占 40%，选中甲盒且取到红球的概率是多少？","hint":"计算到达甲盒这条路径的概率，再乘以盒内红球比例。","answers":["20%","0.2","1/5"],"why":"甲盒路径贡献 0.5 × 0.4 = 0.2。","probe":"只报出盒内比例，会不会漏掉选盒子这一步？请算整条路径的概率。"},{"q":"乙盒红球占 80%。按同样规则抽球，总共抽到红球的概率是多少？","hint":"两条路径互斥，把各自的贡献相加。","answers":["60%","0.6","3/5"],"why":"乙盒贡献 0.4，加上甲盒的 0.2，合计 0.6。","probe":"两个盒子都是必然被选中的吗？先给两个比例加上权重，再计算总概率。"}]},{"id":"bayes","title":"贝叶斯公式","requires":["total"],"source":"概率论基础 · 第 8 节","excerpt":"已知观察结果后，某条来源路径的后验概率等于这条路径和观察结果同时发生的概率除以观察结果的总概率。","steps":[{"q":"抽到红球的 60 次记录中，20 次来自甲盒。已知抽到红球，应以多少次记录作为分母？","hint":"确定你现在关心的是全部抽取，还是已经观察到红球的记录。","answers":["60","60次","六十"],"why":"观察到红球把样本限制在 60 次。","probe":"我们已经观察到了什么？只保留这些记录，报出分母。"},{"q":"从这 60 条记录里等概率选一条，来自甲盒的概率是多少？用分数表示。","hint":"在新的观察范围里，只数来自甲盒的记录。","answers":["1/3","20/60","三分之一"],"why":"甲盒贡献了 20 条红球记录，占全部红球记录的三分之一。","probe":"如果从红球记录中抽取，哪些记录才对分子有贡献？请再算一次。"}]}]}</script>
+<script>'use strict';
+const Core = (() => {
+  const validText = (s, length=2000) => typeof s === 'string' && s.trim() && s.length <= length;
+  function validate(c) {
+    if (!validText(c?.title,100) || !Array.isArray(c.nodes) || !c.nodes.length || c.nodes.length > 16)
+      throw Error('请提供带标题和 1–16 个知识点的课程。');
+    const seen = new Set();
+    c.progress ??= {};
+    if (typeof c.progress !== 'object' || Array.isArray(c.progress)) throw Error('进度格式不正确');
+    for (const n of c.nodes) {
+      if (!validText(n?.id,40) || !/^[a-z][a-z0-9_-]*$/.test(n.id) || n.id==='constructor' || seen.has(n.id)
+          || !validText(n.title,60) || !validText(n.source) || !validText(n.excerpt)
+          || !Array.isArray(n.requires) || !n.requires.every(k=>seen.has(k)) || new Set(n.requires).size !== n.requires.length)
+        throw Error('请检查节点、出处和先修顺序。');
+      seen.add(n.id);
+      if (!Array.isArray(n.steps) || n.steps.length<2 || n.steps.length>4 ||
+          !n.steps.every(s=>[s.q,s.hint,s.why].every(x=>validText(x)) && (s.probe===undefined||validText(s.probe)) && Array.isArray(s.answers) &&
+            s.answers.length && s.answers.every(a=>validText(a))))
+        throw Error(n.title+' 的题组格式有误');
+      const p=c.progress[n.id] ?? {};
+      p.step ??= 0;
+      p.log ??= [];
+      if (!Number.isInteger(p.step) || p.step<0 || p.step>n.steps.length || !Array.isArray(p.log) ||
+          !p.log.every(m=>['user','tutor'].includes(m.role)&&validText(m.text,5000))) throw Error('学习进度格式有误');
+      c.progress[n.id]=p;
+    }
+    if(Object.keys(c.progress).some(id=>!seen.has(id))) throw Error('存在未知进度');
+    return c;
+  }
+  function normalize(a) {
+    return a.normalize('NFKC').trim().replace(/[\s。！？!?.，,]+$/u,'').replace(/\s+/g,'');
+  }
+  function number(s){
+    if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\/\d+|%)?$/.test(s)) return NaN;
+    const [a,b]=s.replace('%','').split('/');
+    return Number(a)/(b===undefined?(s.endsWith('%')?100:1):Number(b));
+  }
+  function matches(answer, choices){
+    const a=normalize(answer), value=number(a);
+    return choices.some(choice=>{
+      const b=normalize(choice);
+      return (a!=='' && a===b) || (Number.isFinite(value) && value===number(b));
+    });
+  }
+  function suggest(c){
+    const done=id=>c.progress[id].step===c.nodes.find(n=>n.id===id).steps.length;
+    return c.nodes.find(n=>!done(n.id)&&n.requires.every(done));
+  }
+  // Local fallback: build recall tasks from a heading and a span of its paragraph.
+  function outline(text,title='我的课程'){
+    let groups=[], active;
+    const lines=text.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    if(lines[0]?.match(/^#\s/)&&lines.some(s=>/^##+\s/.test(s))) title=lines.shift().slice(2);
+    if(lines.some(s=>/^#{1,6}\s/.test(s))){
+      for(const line of lines){
+        if(/^#{1,6}\s/.test(line)){
+          active={name:line.replace(/^#+\s+(\d+[.、]\s*)?/,'').trim(),body:''};
+          groups.push(active);
+        } else if(active) active.body+=line;
+      }
+    } else {
+      for(const line of lines){
+        const parts=line.match(/^(.{1,20}?)(?:[：:]|是指|是|指)(.+)$/u);
+        if(parts) groups.push({name:parts[1].trim(),body:parts[2].trim()});
+        else if(line.length>=6) groups.push({name:line.slice(0,4),body:line.slice(4)});
+      }
+    }
+    groups=groups.filter(g=>g.name&&g.body.length>=2);
+    if(!groups.length || groups.length>16) throw Error('请提供 1–16 个有正文的小节，或每行写“术语：定义”。');
+    const nodes=groups.map(({name,body},i)=>{
+      const fact=body.slice(0,400).replace(/[。.!！\s]+$/,'');
+      const token=fact.split(/[，。；、,\s]+/).filter(Boolean).pop()?.slice(-4);
+      if(!token) throw Error('请补充小节正文');
+      return {id:'unit'+i,title:name.slice(0,60),source:'导入笔记 · 第 '+(i+1)+' 节',excerpt:body.slice(0,1600),requires:[],
+        steps:[
+          {q:'根据笔记，这段话对应的标题或术语是什么？\n'+fact.replaceAll(name,'____'),answers:[name],
+           hint:'标题共 '+name.length+' 个字符，可查看教材原文。',why:'这段笔记属于「'+name+'」。'},
+          {q:'请补全原文末尾的 '+token.length+' 个字符。\n'+fact.slice(0,-token.length)+'____',answers:[token],
+           hint:'回到原文，注意最后一个短语。',why:fact+'。'}]};
+    });
+    return validate({title:title.trim().slice(0,100)||'导入笔记',nodes,outline:true});
+  }
+  return {validate,matches,suggest,outline};
+})();
+if(typeof module!=='undefined') module.exports=Core;
+</script>
+<script>'use strict';
+const $=s=>document.querySelector(s);
+const make=(tag,cls='',text='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;return el};
+const icons={
+ orbit:'M20 12a8 8 0 1 1-8-8 M17 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+ bars:'M4 20V9m8 11V4m8 16v-7',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2l-2 2v1m0 3h.01',
+ upload:'M3 15v5h18v-5M12 16V3M6 9l6-6 6 6',minus:'M5 12h14',plus:'M5 12h14M12 5v14',fit:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+ settings:'M3 7h4m4 0h10M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M3 17h10m4 0h4m-8 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ send:'M12 20V4m-7 7 7-7 7 7',close:'M6 6l12 12M18 6 6 18',book:'M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zM12 6v14',
+ bulb:'M9 18h6m-5 3h4M9 15C9 13 5 12 5 8a7 7 0 1 1 14 0c0 4-4 5-4 7z',down:'M3 15v5h18v-5M12 3v12m-5-5 5 5 5-5',
+ arrow:'M4 12h16m-6-6 6 6-6 6',check:'M5 12l4 4L19 6'
+};
+function icon(button,name){
+  if(!icons[name])return;
+  button.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[name]+'"/></svg>');
+}
+document.querySelectorAll('[data-icon]').forEach(el=>icon(el,el.dataset.icon));
+function button(text,action,symbol,cls='outline'){
+  const el=make('button',cls,text);icon(el,symbol);el.onclick=action;return el;
+}
+const dialog=$('dialog'), body=$('#body'), field=$('textarea'), view=$('#viewport');
+function modal(title,...items){
+  $('h2').textContent=title;body.replaceChildren(...items);dialog.showModal();
+}
+const para=text=>make('p','',text);
+$('#close').onclick=()=>dialog.close();
+let timer;
+function toast(text){
+  const el=$('#toast');el.textContent=text;el.hidden=false;
+  clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,4200);
+}
+const raw=$('#course').textContent;
+let signature=0;
+for(let i=0;i<raw.length;i++)signature=(Math.imul(signature,31)+raw.charCodeAt(i))|0;
+const slot='cv-v1-'+signature;
+let course,selected,zoom=1,dx=0,dy=0,drag,live=false,busy=false;
+function load(data,id){
+  course=Core.validate(data);
+  selected=course.nodes.find(n=>n.id===id)||Core.suggest(course)||course.nodes[0];
+  zoom=1;dx=dy=0;transform();
+}
+try{const saved=JSON.parse(localStorage.getItem(slot));load(saved.course,saved.id)}
+catch{load(JSON.parse(raw))}
+function save(){
+  try{localStorage.setItem(slot,JSON.stringify({course,id:selected.id}))}
+  catch{toast('浏览器无法保存进度，请导出学习档案。')}
+}
+const progress=n=>course.progress[n.id], done=n=>progress(n).step===n.steps.length;
+function pick(n,scroll=true){
+  if(busy)return toast('请等待导师回复。');
+  selected=n;save();render();
+  if(scroll&&innerWidth<=960)$('#tutor').scrollIntoView({behavior:'smooth'});
+}
+function random(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
+function sky(){
+  const c=$('#stars'),w=c.width=c.clientWidth*1.5,h=c.height=c.clientHeight*1.5,g=c.getContext('2d'),rand=random(15);
+  for(let i=0;i<w*h/1250;i++){
+    const x=w*rand(),y=h*rand(),r=rand()**4*1.5+.35;
+    g.fillStyle='rgba(199,222,255,'+(.18+.68*rand())+')';g.beginPath();g.arc(x,y,r,0,7);g.fill();
+    if(i%75===0){g.fillRect(x-5,y-.5,10,1);g.fillRect(x-.5,y-5,1,10)}
+  }
+  g.save();g.translate(.5*w,.52*h);g.rotate(-.32);
+  for(const a of [.27,.44,.61]){
+    g.strokeStyle='#7da9ed20';g.lineWidth=1.1;g.beginPath();g.ellipse(0,0,w*a,h*a*.66,0,0,7);g.stroke();
+  }
+  g.restore();
+}
+const hues=[174,211,34,264,193,343,24,237,135];
+function planet(i){
+  const c=make('canvas');c.width=c.height=320;
+  const g=c.getContext('2d'),rand=random(i+777),h=hues[i%hues.length];
+  const glow=g.createRadialGradient(160,160,76,160,160,157);
+  glow.addColorStop(0,'hsla('+h+',90%,60%,.27)');glow.addColorStop(1,'transparent');
+  g.fillStyle=glow;g.fillRect(0,0,320,320);
+  g.translate(160,160);g.rotate([-.4,.5,-.36,.25,-.4,.4,-.6,.3][i%8]);
+  const ring=(front)=>{
+    if(![2,4,7].includes(i%8))return;
+    for(let j=100;j<147;j+=2){
+      g.beginPath();g.ellipse(0,0,j,j*.23,0,front?0:Math.PI,front?Math.PI:Math.PI*2);
+      g.strokeStyle='hsla('+h+',92%,80%,'+((j>117&&j<124)?.08:rand()*.5+.2)+')';g.lineWidth=2;g.stroke();
+    }
+  };
+  ring(false);
+  g.save();g.beginPath();g.arc(0,0,83,0,7);g.clip();
+  g.fillStyle='hsl('+h+',75%,60%)';g.fillRect(-84,-84,168,168);
+  for(let j=-88;j<90;j+=.8){
+    g.beginPath();const t=Math.sin(j/16+i)*5;
+    g.moveTo(-86,j);g.bezierCurveTo(-25,j+t+14,40,j-t+2,86,j);
+    g.strokeStyle='hsla('+(h+Math.sin(j/20)*15)+',90%,'+(52+14*Math.sin(j/10)+12*rand())+'%,.78)';
+    g.lineWidth=2+rand()*2;g.stroke();
+  }
+  if(i%3===0){
+    for(let j=0;j<20;j++){
+      const x=rand()*156-78,y=rand()*156-78,r=3+rand()*13;
+      g.fillStyle='#0a315632';g.beginPath();g.ellipse(x,y,r,r*.77,0,0,7);g.fill();
+      g.strokeStyle='#ffffff33';g.lineWidth=1.5;g.beginPath();g.ellipse(x,y,r,r*.77,0,.25,2.7);g.stroke();
+    }
+  }
+  for(let j=0;j<7200;j++){
+    g.fillStyle=rand()<.5?'#ffffff27':'#04163223';g.fillRect(rand()*168-84,rand()*168-84,1.2,1.2);
+  }
+  const light=g.createRadialGradient(-36,-45,1,-34,-44,139);
+  [[0,'#fff9'],[.32,'#ffffff22'],[.57,'#0a184322'],[.82,'#040d30c9'],[1,'#07132af0']].forEach(([s,col])=>light.addColorStop(s,col));
+  g.fillStyle=light;g.fillRect(-84,-84,168,168);g.restore();
+  g.beginPath();g.arc(0,0,82,0,7);g.strokeStyle='#d1ffff45';g.lineWidth=2;g.stroke();ring(true);
+  return c;
+}
+function position(i,N) {
+  if(N===8)return [[12,51],[30,26],[49,14],[32,75],[53,49],[62,83],[75,28],[89,57]][i];
+  if(N===1)return [50,44];
+  const cols=Math.ceil(Math.sqrt(N)),rows=Math.ceil(N/cols),row=Math.floor(i/cols);
+  const count=Math.min(cols,N-row*cols);
+  return [((row%2?count-1-i%cols:i%cols)+.5)*100/count,(row+.43)*96/rows];
+}
+function map(){
+  const nodes=course.nodes,N=nodes.length,w=view.clientWidth,h=view.clientHeight;
+  const total=nodes.filter(done).length;
+  $('#title').textContent=course.title;$('#count').textContent=N+' 个知识点';
+  const meter=make('meter');meter.max=N;meter.value=total;
+  $('#summary').replaceChildren(meter,'已完成 '+total+' / '+N);
+  const lines=$('#lines'),box=$('#planets');lines.replaceChildren();box.replaceChildren();
+  const points={};
+  nodes.forEach((n,i)=>{
+    const [x,y]=position(i,N),X=w*x/100,Y=h*y/100;
+    points[n.id]=[X,Y];
+    const size=Math.max(25,Math.min(w/10,h/5.5,N>10?55:90))*(n===selected?1.09:[.95,.74,.89,.65,1.05,.62,.78,.68][i%8]);
+    const el=button('',()=>pick(n),'','planet'+(n===selected?' on':'')+(done(n)?' done':progress(n).log.length?' started':''));
+    el.setAttribute('aria-label',n.title);el.setAttribute('aria-pressed',n===selected);
+    el.title=n.title;el.style.cssText='left:'+x+'%;top:'+y+'%;width:'+size+'px;height:'+size+'px';
+    el.append(planet(i),make('span','label',n.title));
+    if(done(n))el.append(make('i','','✓'));
+    box.append(el);
+    for(const key of n.requires){
+      const [a,b]=points[key],active=n===selected||key===selected.id;
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d','M'+a+','+b+' Q'+((X+a)/2+10)+','+((Y+b)/2-18)+' '+X+','+Y);
+      path.setAttribute('fill','none');path.setAttribute('stroke',active?'#73dcca':'#8da7d5a8');
+      path.setAttribute('stroke-width',active?1.8:1.3);
+      if(!done(nodes.find(v=>v.id===key)))path.setAttribute('stroke-dasharray','5 6');lines.append(path);
+    }
+  });
+}
+function transform(){$('#world').style.transform='translate('+dx+'px,'+dy+'px) scale('+zoom+')'}
+$('#plus').onclick=()=>{zoom=Math.min(2.4,zoom+.2);transform()};
+$('#minus').onclick=()=>{zoom=Math.max(.6,zoom-.2);transform()};
+$('#fit').onclick=()=>{zoom=1;dx=dy=0;transform()};
+view.onpointerdown=e=>{if(!e.target.closest('button')){drag=[e.clientX-dx,e.clientY-dy];view.setPointerCapture(e.pointerId)}};
+view.onpointermove=e=>{if(drag){dx=e.clientX-drag[0];dy=e.clientY-drag[1];transform()}};
+view.onlostpointercapture=()=>drag=null;
+window.addEventListener('resize',()=>{sky();map();$('#chat').scrollTop=$('#chat').scrollHeight});
+function tutor(){
+  const n=selected,p=progress(n),step=n.steps[p.step];
+  const topic=$('#topic'),line=make('div','topicline'),track=make('div','track');
+  line.append(make('strong','',n.title),make('span','',step?'第 '+(p.step+1)+' / '+n.steps.length+' 步':'已完成 ✓'));
+  n.steps.forEach((_,i)=>track.append(make('i',i<p.step?'past':i===p.step?'now':'')));
+  const deps=make('div');deps.id='prereq';deps.append(n.requires.length?'先修知识 · ':'学习起点 · 无需先修');
+  for(const id of n.requires){
+    const prev=course.nodes.find(k=>k.id===id);
+    deps.append(button(prev.title+(done(prev)?' ✓':''),()=>pick(prev),'',''));
+  }
+  topic.replaceChildren(line,track,deps);
+  const chat=$('#chat'),actions=$('#actions');chat.replaceChildren();actions.replaceChildren();
+  const add=(text,role)=>chat.append(make('div','bubble '+role,text));
+  if(!p.log.length) add('从一个小问题开始，试着说说你的判断。','note');
+  for(const m of p.log)add(m.text,m.role);
+  if(step&&!p.log.some(m=>m.role==='tutor'&&m.text===step.q))add(step.q,'tutor');
+  if(!step)add('✓  已完成「'+n.title+'」的全部练习。','note');
+  if(busy)add('正在分析你的回答…','note');
+  if(step){
+    actions.append(button('给点提示',()=>interact(true),'bulb'));
+  }else{
+    const next=Core.suggest(course);
+    actions.append(button(next?'继续 · '+next.title:'查看档案',()=>next?pick(next):historyView(),'arrow','primary'));
+  }
+  actions.append(button('教材原文',()=>modal(n.title,make('strong','',n.source),para(n.excerpt)),'book'));
+  $('#reply').hidden=!step;
+  $('#mode').textContent=live?'AI 对话':'离线练习';
+  $('#foot').textContent=step?(live?'仅发送当前题目和最近对话 · Enter 发送':'短答案自动核对 · Enter 发送'):'完成记录已写入学习档案';
+  field.disabled=busy;
+  document.querySelectorAll('#actions button,#reply button,#import,#options').forEach(b=>b.disabled=busy);
+  chat.scrollTop=chat.scrollHeight;
+}
+function render(){field.value='';map();tutor()}
+function append(p,role,text){p.log.push({role,text});p.log=p.log.slice(-60)}
+async function interact(hint){
+  const n=selected,p=progress(n),step=n.steps[p.step],answer=field.value.trim();
+  if(!step||busy||(!hint&&!answer))return;
+  if(!p.log.some(m=>m.role==='tutor'&&m.text===step.q)) append(p,'tutor',step.q);
+  if(!hint){append(p,'user',answer);field.value=''}
+  let pass=false,feedback=step.hint;
+  if(!hint){
+    pass=Core.matches(answer,step.answers);
+    feedback=pass?'答对了！'+step.why:'还没有匹配到参考短答案。'+step.hint;
+    if(!pass && step.probe && !p.log.some(m=>m.text===step.probe))feedback=step.probe;
+    if(live){
+      busy=true;tutor();
+      try{
+        const res=await fetch('/coach',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({title:n.title,excerpt:n.excerpt,step,log:p.log.slice(-6)})});
+        if(!res.ok)throw Error();
+        const out=await res.json();
+        if(typeof out.pass!=='boolean'||!out.feedback)throw Error();
+        pass=out.pass;feedback=out.feedback;
+      }catch{live=false;toast('AI 服务不可用，本轮已改用离线短答案核对。')}
+      finally{busy=false}
+    }
+  }
+  append(p,'tutor',feedback);
+  if(pass)p.step++;
+  save();map();tutor();
+  if(!done(n)&&!hint)field.focus();
+}
+$('#reply').onsubmit=e=>{e.preventDefault();interact(false)};
+field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();interact(false)}};
+function download(){
+  const blob=new Blob([JSON.stringify(course,null,2)],{type:'application/json'});
+  const a=make('a');a.href=URL.createObjectURL(blob);a.download='study.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function historyView(){
+  const rows=course.nodes.map(n=>{
+    const p=progress(n),row=button(n.title,()=>{dialog.close();pick(n)},'','logline');
+    row.append(make('span','',(done(n)?'✓ 已完成':p.step+' / '+n.steps.length+' 步')+' · '+p.log.filter(m=>m.role==='user').length+' 次作答'));
+    return row;
+  });
+  modal('学习档案',para(course.title+' · 选择知识点查看对话。导出文件包含教材、答案与最近的对话，请妥善保管。'),
+    ...rows,button('导出档案',download,'down','primary'),button('重新练习',()=>{
+      if(busy)return;
+      modal('重新练习',para('这将清空本课程的本地进度，可先导出备份。'),button('导出档案',download,'down'),
+        button('确认清空',()=>{course.progress={};load(course);save();dialog.close();render()}));
+    }));
+}
+$('#history').onclick=historyView;
+$('#home').onclick=()=>{$('#fit').click();window.scrollTo(0,0)};
+function importView(){
+  const input=make('input'),notes=make('textarea'),msg=para('');
+  notes.rows=5;notes.placeholder='示例：每行一个知识点\n样本空间：所有可能的基本结果组成的集合\n事件：样本空间的子集';
+  input.type='file';input.accept='.md,.txt,.json';input.setAttribute('aria-label','选择教材');
+  function use(next){
+    load(next);live=false;save();render();dialog.close();window.scrollTo(0,0);
+  }
+  function preview(data){
+    const next=Core.validate(data);
+    modal('导入预览',make('strong','',next.title+' · '+next.nodes.length+' 个知识点'),
+      para(next.nodes.map(n=>n.title).join(' / ')),para('导入后将替换当前本地课程和进度，可以先导出备份。'),
+      button('确认导入',()=>use(next),'check','primary'),button('备份当前课程',download,'down'),button('返回',importView));
+  }
+  modal('导入教材',para('导入 Skill 生成的课程或学习档案（JSON），也可选用 Markdown 小节、TXT 或粘贴笔记。'),
+    input,para('离线笔记模式生成标题回忆和填空题。语义先修关系与 PDF 请交给 $conceptverse。'),notes,msg,
+    button('生成预览',async()=>{
+      try{
+        const f=input.files[0];
+        if(f?.size>5e6)throw Error('文件超过 5 MB，请按章节拆分。');
+        const src=(f?await f.text():notes.value).trim();
+        if(!src)throw Error('请先选择文件或粘贴笔记。');
+        preview(f?.name.endsWith('.json')||src.startsWith('{')?JSON.parse(src):Core.outline(src,f?.name.replace(/\.[^.]+$/,'')));
+      }catch(e){msg.textContent=e.message;msg.style.color='#ffbe98'}
+    },'orbit','primary'),button('恢复内置课程',()=>preview(JSON.parse(raw))));
+}
+$('#import').onclick=importView;
+function help(){
+  modal('使用说明',make('strong','','01  选择星球'),para('选择任意知识点，沿先修路径学习。拖动空白区域平移，用右下角按钮缩放或居中。'),
+    make('strong','','02  回答导师'),para('离线模式核对简短答案，如 6 或 1/2。长推理可以导出档案，交给 $socratic 分析。提示不计为通过。'),
+    make('strong','','03  保存进度'),para('进度优先存于此浏览器。更换设备或导入新课前，在学习档案中导出 JSON。每个节点保留最近 60 条消息。'),
+    button('导师设置',options,'settings'));
+}
+function options(){
+  modal('导师设置',para('当前模式 · '+(live?'AI 对话':'离线练习')),
+    para('离线模式无需联网。也可以导出学习档案，在支持 Skill 的助手中输入以下指令。'),
+    make('strong','','$socratic 请读 study.json，从 '+selected.id+' 继续辅导我。'),
+    para('网页 AI 模式需要本地运行 server.py 并配置模型。启用后，提交回答会将当前知识点摘录、题目、参考答案及最近 6 条消息发送给配置的模型。'),
+    button(live?'切换离线练习':'启用 AI 对话',async()=>{
+      if(live){live=false;dialog.close();tutor();return}
+      try{
+        if(location.protocol!=='http:'||location.hostname!=='127.0.0.1')throw Error();
+        if(!(await (await fetch('/ready')).json()).ready)throw Error();
+        live=true;dialog.close();tutor();
+      }catch{modal('尚未连接模型',para('请按 README 配置环境变量，启动 python server.py，再访问终端显示的本地地址。双击打开的 HTML 支持离线练习。'),button('返回',options))}
+    },'settings','primary'),button('导出档案',download,'down'),button('使用说明',help,'help'));
+}
+$('#help').onclick=help;$('#options').onclick=options;
+sky();render();
+</script></body></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConceptVerse · 知识宇宙</title>
+<style><!--STYLE--></style></head>
+<body>
+<header>
+ <div class="brand"><svg width="42" height="42" viewBox="0 0 44 44" fill="none" aria-hidden="true"><circle cx="21" cy="23" r="12" fill="#87e9da"/><ellipse cx="21" cy="23" rx="22" ry="6.7" transform="rotate(-36 21 23)" stroke="#96fbeb" stroke-width="2"/><path d="M33 1Q33 7 39 7Q33 7 33 13Q33 7 27 7Q33 7 33 1" fill="white"/></svg>ConceptVerse</div>
+ <nav><button class="active" id="home" data-icon="orbit">知识星图</button><button id="history" data-icon="bars">学习档案</button></nav>
+ <button id="help" class="square" aria-label="使用说明" data-icon="help"></button>
+ <button class="outline" id="import" data-icon="upload">导入教材</button>
+</header>
+<main>
+ <section class="universe" aria-label="知识星图">
+  <canvas id="stars"></canvas>
+  <div class="mapTitle">
+   <div class="eyebrow">CONCEPT MAP <span></span> <b id="count"></b></div>
+   <h1 id="title"></h1>
+   <div id="summary"></div>
+  </div>
+  <div id="viewport"><div id="world"><svg id="lines" aria-hidden="true"></svg><div id="planets"></div></div></div>
+  <div class="legend"><span>已完成</span><span>学习中</span><span>未探索</span></div>
+  <div class="tools"><button data-icon="minus" id="minus" aria-label="缩小"></button><button data-icon="plus" id="plus" aria-label="放大"></button><button data-icon="fit" id="fit" aria-label="居中星图"></button></div>
+ </section>
+ <aside id="tutor">
+  <div class="mentor"><div class="bot"><svg viewBox="0 0 44 44" width="38" height="38" fill="none"><path d="M22 14V9" stroke="#91f4de" stroke-width="2"/><circle cx="22" cy="7" r="2.5" fill="#91f4de"/><rect x="5" y="13" width="34" height="24" rx="11" fill="#c1f9f1"/><rect x="9" y="18" width="26" height="14" rx="7" fill="#132b38"/><path d="M17 23v4m10-4v4" stroke="#86f9e1" stroke-width="2.8" stroke-linecap="round"/></svg></div><div><strong>苏格拉底导师</strong><small id="mode">离线练习</small></div><button id="options" class="square" aria-label="导师设置" data-icon="settings"></button></div>
+  <div id="topic"></div>
+  <div id="chat" aria-live="polite"></div>
+  <div id="actions"></div>
+  <form id="reply"><textarea aria-label="你的回答" placeholder="写下你的想法…" rows="2" maxlength="1200"></textarea><button class="primary square" data-icon="send" aria-label="发送"></button></form>
+  <div class="foot" id="foot"></div>
+ </aside>
+</main>
+<dialog><div class="row"><h2></h2><button id="close" class="square" data-icon="close" aria-label="关闭"></button></div><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="application/json" id="course"><!--DATA--></script>
+<script><!--ENGINE--></script>
+<script><!--APP--></script></body></html>
